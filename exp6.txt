@@ -1,0 +1,130 @@
+6a)
+import 'package:flutter/material.dart'; 
+import 'package:http/http.dart' as http; 
+import 'dart:convert'; 
+ 
+void main() { 
+  runApp(const MyApp()); 
+} 
+ 
+class MyApp extends StatelessWidget { 
+  const MyApp({super.key}); 
+ 
+  @override 
+  Widget build(BuildContext context) { 
+    return const MaterialApp( 
+      home: UserListScreen(), 
+    ); 
+  } 
+} 
+ 
+class UserListScreen extends StatefulWidget { 
+  const UserListScreen({super.key}); 
+ 
+  @override 
+  State<UserListScreen> createState() => _UserListScreenState(); 
+} 
+ 
+class _UserListScreenState extends State<UserListScreen> { 
+  List users = []; 
+  bool isLoading = true; 
+ 
+  @override 
+  void initState() { 
+    super.initState(); 
+    fetchUsers(); 
+  } 
+ 
+  Future<void> fetchUsers() async { 
+    final response = await http.get(Uri.parse('https://jsonplaceholder.typicode.com/users')); 
+ 
+    if (response.statusCode == 200) { 
+      setState(() { 
+        users = json.decode(response.body); 
+        isLoading = false; 
+      }); 
+    } else { 
+      throw Exception('Failed to load users'); 
+    } 
+  } 
+ 
+  @override 
+  Widget build(BuildContext context) { 
+    return Scaffold( 
+      appBar: AppBar(title: const Text('User List')), 
+      body: isLoading 
+          ? const Center(child: CircularProgressIndicator()) 
+          : ListView.builder( 
+              itemCount: users.length, 
+              itemBuilder: (context, index) { 
+                final user = users[index]; 
+                return Card( 
+                  margin: const EdgeInsets.all(8), 
+                  child: ListTile( 
+                    title: Text(user['name']), 
+                    subtitle: Text(user['email']), 
+                    trailing: Text(user['id'].toString()), 
+                  ), 
+                ); 
+              }, 
+            ), 
+    ); 
+  } 
+} 
+
+
+
+
+6b)
+import 'package:flutter/material.dart'; 
+ 
+void main() => runApp(const MyApp()); 
+ 
+class MyApp extends StatelessWidget { 
+  const MyApp({super.key}); 
+ 
+  @override 
+  Widget build(BuildContext context) { 
+    return MaterialApp( 
+      title: 'Named Routes Demo', 
+      initialRoute: '/', // First screen to show 
+      routes: { 
+        '/': (context) => const HomeScreen(), 
+        '/about': (context) => const AboutScreen(), 
+      }, 
+    ); 
+  } 
+} 
+ 
+class HomeScreen extends StatelessWidget { 
+  const HomeScreen({super.key}); 
+ 
+  @override 
+  Widget build(BuildContext context) { 
+    return Scaffold( 
+      appBar: AppBar(title: const Text('Home')), 
+      body: Center( 
+        child: ElevatedButton( 
+          child: const Text('Go to About Page'), 
+          onPressed: () { 
+            Navigator.pushNamed(context, '/about'); // Navigate using route name 
+          }, 
+        ), 
+      ), 
+    ); 
+  } 
+} 
+ 
+class AboutScreen extends StatelessWidget { 
+  const AboutScreen({super.key}); 
+ 
+  @override 
+  Widget build(BuildContext context) { 
+    return Scaffold( 
+      appBar: AppBar(title: const Text('About')), 
+      body: Center( 
+        child: ElevatedButton( 
+          child: const Text('Back to Home'), 
+          onPressed: () { 
+            Navigator.pop(context); // Go back to the previous screen 
+          },        ),      ),    );  }} 
